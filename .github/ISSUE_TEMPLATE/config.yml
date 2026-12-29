@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Installation and troubleshooting
+    url: https://noteifyapp.com/hexplus/
+    about: Download Hex Plus for macOS, check permissions, and find troubleshooting steps.
+  - name: Security vulnerabilities
+    url: https://github.com/MacPlus-Software/HexPlus/blob/dev/SECURITY.md
+    about: Follow the security reporting instructions rather than opening a public issue.
