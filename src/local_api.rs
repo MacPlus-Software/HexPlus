@@ -1582,6 +1582,7 @@ mod tests {
             models.len(),
             crate::transcription::models::MODELS
                 .iter()
+                .chain(crate::transcription::tinyasr_catalog::TINYASR_MODELS.iter())
                 .filter(|model| model.available())
                 .count()
         );

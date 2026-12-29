@@ -545,11 +545,11 @@ impl LinearResampler {
 
 const INSTALLED_DRIVER_PATH: &str = "/Library/Audio/Plug-Ins/HAL/HexMicrophone.driver";
 const EXPECTED_DRIVER_BUNDLE_ID: &str = "anomaly.hex.microphone.driver";
-/// A Developer ID application from Anomaly's team (`5NZ4Q7NXJ4`) named
+/// A Developer ID application from MacPlus Software's team (`ZCQ7H77CA9`) named
 /// `anomaly.hex.microphone.driver`: what `app/update-requirement.txt`
-/// requires of `Hex.app`, minus `notarized`, since notarization is the
+/// requires of `Hex Plus.app`, minus `notarized`, since notarization is the
 /// app's and a nested plug-in has no ticket of its own. The release build
-/// signs the driver with the same identity it signs `Hex.app` with.
+/// signs the driver with the same identity it signs `Hex Plus.app` with.
 const DRIVER_REQUIREMENT: &str = include_str!("../../app/driver-requirement.txt");
 
 /// Fixed AppleScript for driver installation. Nothing from the machine is
@@ -570,7 +570,7 @@ const INSTALL_DRIVER_APPLESCRIPT: &str = r#"on run argv
     set dstDir to "'/Library/Audio/Plug-Ins/HAL'"
     set dstPath to "'/Library/Audio/Plug-Ins/HAL/HexMicrophone.driver'"
     set tmpPath to "'/Library/Audio/Plug-Ins/HAL/.HexMicrophone.driver.staging'"
-    do shell script "/bin/mkdir -p " & dstDir & " && /bin/rm -rf " & tmpPath & " && if [ -d " & srcPath & " ] && [ ! -L " & srcPath & " ]; then :; else echo 'The bundled driver is not a directory' 1>&2; exit 1; fi && /usr/bin/ditto --noacl --noqtn " & srcPath & " " & tmpPath & " && /usr/sbin/chown -R root:wheel " & tmpPath & " && /bin/chmod -R u+rwX,go+rX,go-w " & tmpPath & " && if [ -n " & requirement & " ]; then /usr/bin/codesign --verify --deep --strict -R=" & requirement & " " & tmpPath & " || { echo \"The driver is not signed by Anomaly's Developer ID\" 1>&2; /bin/rm -rf " & tmpPath & "; exit 1; }; fi && /bin/rm -rf " & dstPath & " && /bin/mv " & tmpPath & " " & dstPath & " && (/bin/launchctl kickstart -k system/com.apple.audio.coreaudiod || /usr/bin/killall coreaudiod)" with administrator privileges
+    do shell script "/bin/mkdir -p " & dstDir & " && /bin/rm -rf " & tmpPath & " && if [ -d " & srcPath & " ] && [ ! -L " & srcPath & " ]; then :; else echo 'The bundled driver is not a directory' 1>&2; exit 1; fi && /usr/bin/ditto --noacl --noqtn " & srcPath & " " & tmpPath & " && /usr/sbin/chown -R root:wheel " & tmpPath & " && /bin/chmod -R u+rwX,go+rX,go-w " & tmpPath & " && if [ -n " & requirement & " ]; then /usr/bin/codesign --verify --deep --strict -R=" & requirement & " " & tmpPath & " || { echo \"The driver is not signed by MacPlus Software's Developer ID\" 1>&2; /bin/rm -rf " & tmpPath & "; exit 1; }; fi && /bin/rm -rf " & dstPath & " && /bin/mv " & tmpPath & " " & dstPath & " && (/bin/launchctl kickstart -k system/com.apple.audio.coreaudiod || /usr/bin/killall coreaudiod)" with administrator privileges
 end run"#;
 
 /// Fixed AppleScript for driver removal. Takes no arguments and touches only
@@ -697,7 +697,7 @@ enum DriverCandidate {
 
 /// Whether this build was published to a channel (stable or dev) rather than
 /// made on this machine. A published build requires the driver to carry
-/// Anomaly's Developer ID signature, and never installs the build script's
+/// MacPlus Software's Developer ID signature, and never installs the build script's
 /// cache output; a local build (debug, test, `HEX_LOCAL_BUILD`,
 /// `HEX_TEST_BUILD`, or an unmarked `-dev` checkout) keeps installing
 /// whatever the script produced, ad-hoc signed or another team's included.
@@ -727,12 +727,12 @@ fn verify_driver_signature(bundle: &std::path::Path) -> Result<(), String> {
         // codesign can explain across lines; Settings shows one.
         let detail: String = detail.split_whitespace().collect::<Vec<_>>().join(" ");
         let detail: String = detail.chars().take(200).collect();
-        format!("code signature is not Anomaly's Developer ID: {detail}")
+        format!("code signature is not MacPlus Software's Developer ID: {detail}")
     })
 }
 
 /// What `path` holds. `verify_signature` also checks a bundle copy against
-/// Anomaly's requirement; only the install worker asks for it, so reading the
+/// MacPlus Software's requirement; only the install worker asks for it, so reading the
 /// bundled version never spawns `codesign`. The cache only ever reaches a
 /// local build.
 fn inspect_driver_candidate(
@@ -853,7 +853,7 @@ fn select_driver_candidate(
 }
 
 /// The candidate paths, inspected in the install's order.
-/// `verify_signatures` checks bundle copies against Anomaly's requirement (a
+/// `verify_signatures` checks bundle copies against MacPlus Software's requirement (a
 /// `codesign` spawn); only the install worker sets it.
 fn driver_candidates(
     verify_signatures: bool,
@@ -1776,7 +1776,7 @@ mod tests {
                         DriverLocation::Bundle,
                         bundle.clone(),
                         DriverCandidate::Invalid(
-                            "code signature is not Anomaly's Developer ID".into(),
+                            "code signature is not MacPlus Software's Developer ID".into(),
                         ),
                     ),
                     (
@@ -1946,7 +1946,7 @@ mod tests {
         );
         let update = include_str!("../../app/update-requirement.txt");
         assert_eq!(team_id(DRIVER_REQUIREMENT), team_id(update));
-        assert_eq!(team_id(DRIVER_REQUIREMENT), Some("5NZ4Q7NXJ4"));
+        assert_eq!(team_id(DRIVER_REQUIREMENT), Some("ZCQ7H77CA9"));
     }
 
     #[cfg(target_os = "macos")]

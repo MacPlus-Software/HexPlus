@@ -1231,19 +1231,32 @@ mod tests {
 
     #[test]
     fn hebrew_recommends_the_ivrit_fine_tune_with_its_hint() {
-        use Recommendation::{Recommended, Vocabulary};
-        use TranscriptionModelId::{IvritWhisperLargeV3Turbo, WhisperLargeV3Turbo};
+        use Recommendation::{MostAccurate, Recommended, Vocabulary};
+        use TranscriptionModelId::{IvritWhisperLargeV3Turbo, TinyAsr, WhisperLargeV3Turbo};
         let hebrew: Vec<_> = choices_for_runtime("he")
             .into_iter()
             .map(|choice| (choice.model.id, choice.recommendation))
             .collect();
+        #[cfg(target_os = "macos")]
         assert_eq!(
             hebrew,
             [
-                (IvritWhisperLargeV3Turbo, Recommended),
-                (WhisperLargeV3Turbo, Vocabulary)
+                (TinyAsr(TinyAsrPack::He), Recommended),
+                (IvritWhisperLargeV3Turbo, MostAccurate),
+                (WhisperLargeV3Turbo, Vocabulary),
             ]
         );
+        #[cfg(not(target_os = "macos"))]
+        {
+            let _ = (MostAccurate, TinyAsr(TinyAsrPack::He));
+            assert_eq!(
+                hebrew,
+                [
+                    (IvritWhisperLargeV3Turbo, Recommended),
+                    (WhisperLargeV3Turbo, Vocabulary)
+                ]
+            );
+        }
         let ivrit = definition(IvritWhisperLargeV3Turbo);
         assert_eq!(ivrit.language_choices(), ["he"]);
         assert_eq!(ivrit.runtime_language_hint("he"), Some("he"));
@@ -1253,19 +1266,32 @@ mod tests {
 
     #[test]
     fn korean_recommends_koasr_nano_with_its_hint() {
-        use Recommendation::{Recommended, Vocabulary};
-        use TranscriptionModelId::{KoAsrNano450M, WhisperLargeV3Turbo};
+        use Recommendation::{MostAccurate, Recommended, Vocabulary};
+        use TranscriptionModelId::{KoAsrNano450M, TinyAsr, WhisperLargeV3Turbo};
         let korean: Vec<_> = choices_for_runtime("ko")
             .into_iter()
             .map(|choice| (choice.model.id, choice.recommendation))
             .collect();
+        #[cfg(target_os = "macos")]
         assert_eq!(
             korean,
             [
-                (KoAsrNano450M, Recommended),
-                (WhisperLargeV3Turbo, Vocabulary)
+                (TinyAsr(TinyAsrPack::Ko), Recommended),
+                (KoAsrNano450M, MostAccurate),
+                (WhisperLargeV3Turbo, Vocabulary),
             ]
         );
+        #[cfg(not(target_os = "macos"))]
+        {
+            let _ = (MostAccurate, TinyAsr(TinyAsrPack::Ko));
+            assert_eq!(
+                korean,
+                [
+                    (KoAsrNano450M, Recommended),
+                    (WhisperLargeV3Turbo, Vocabulary)
+                ]
+            );
+        }
         let koasr = definition(KoAsrNano450M);
         assert_eq!(
             koasr.language_choices(),
@@ -1302,19 +1328,32 @@ mod tests {
 
     #[test]
     fn norwegian_recommends_nb_whisper_with_its_hint() {
-        use Recommendation::{Recommended, Vocabulary};
-        use TranscriptionModelId::{NbWhisperMedium, WhisperLargeV3Turbo};
+        use Recommendation::{MostAccurate, Recommended, Vocabulary};
+        use TranscriptionModelId::{NbWhisperMedium, TinyAsr, WhisperLargeV3Turbo};
         let norwegian: Vec<_> = choices_for_runtime("no")
             .into_iter()
             .map(|choice| (choice.model.id, choice.recommendation))
             .collect();
+        #[cfg(target_os = "macos")]
         assert_eq!(
             norwegian,
             [
-                (NbWhisperMedium, Recommended),
-                (WhisperLargeV3Turbo, Vocabulary)
+                (TinyAsr(TinyAsrPack::NlSvNoDaIsAf), Recommended),
+                (NbWhisperMedium, MostAccurate),
+                (WhisperLargeV3Turbo, Vocabulary),
             ]
         );
+        #[cfg(not(target_os = "macos"))]
+        {
+            let _ = (MostAccurate, TinyAsr(TinyAsrPack::NlSvNoDaIsAf));
+            assert_eq!(
+                norwegian,
+                [
+                    (NbWhisperMedium, Recommended),
+                    (WhisperLargeV3Turbo, Vocabulary)
+                ]
+            );
+        }
         let nb = definition(NbWhisperMedium);
         assert_eq!(nb.language_choices(), ["no"]);
         assert_eq!(nb.runtime_language_hint("no"), Some("no"));
@@ -1329,20 +1368,34 @@ mod tests {
 
     #[test]
     fn swedish_recommends_kb_whisper_with_its_hint() {
-        use Recommendation::{Fastest, Recommended, Vocabulary};
-        use TranscriptionModelId::{KbWhisperMedium, ParakeetV3, WhisperLargeV3Turbo};
+        use Recommendation::{Fastest, MostAccurate, Recommended, Vocabulary};
+        use TranscriptionModelId::{KbWhisperMedium, ParakeetV3, TinyAsr, WhisperLargeV3Turbo};
         let swedish: Vec<_> = choices_for_runtime("sv")
             .into_iter()
             .map(|choice| (choice.model.id, choice.recommendation))
             .collect();
+        #[cfg(target_os = "macos")]
         assert_eq!(
             swedish,
             [
-                (KbWhisperMedium, Recommended),
+                (TinyAsr(TinyAsrPack::NlSvNoDaIsAf), Recommended),
+                (KbWhisperMedium, MostAccurate),
                 (ParakeetV3, Fastest),
-                (WhisperLargeV3Turbo, Vocabulary)
+                (WhisperLargeV3Turbo, Vocabulary),
             ]
         );
+        #[cfg(not(target_os = "macos"))]
+        {
+            let _ = (MostAccurate, TinyAsr(TinyAsrPack::NlSvNoDaIsAf));
+            assert_eq!(
+                swedish,
+                [
+                    (KbWhisperMedium, Recommended),
+                    (ParakeetV3, Fastest),
+                    (WhisperLargeV3Turbo, Vocabulary)
+                ]
+            );
+        }
         let kb = definition(KbWhisperMedium);
         assert_eq!(kb.language_choices(), ["sv"]);
         assert_eq!(kb.runtime_language_hint("sv"), Some("sv"));
@@ -1359,16 +1412,29 @@ mod tests {
 
     #[test]
     fn russian_recommends_gigaam_without_a_hint() {
-        use Recommendation::{Recommended, Vocabulary};
-        use TranscriptionModelId::{GigaAmV3, WhisperLargeV3Turbo};
+        use Recommendation::{MostAccurate, Recommended, Vocabulary};
+        use TranscriptionModelId::{GigaAmV3, TinyAsr, WhisperLargeV3Turbo};
         let russian: Vec<_> = choices_for_runtime("ru")
             .into_iter()
             .map(|choice| (choice.model.id, choice.recommendation))
             .collect();
+        #[cfg(target_os = "macos")]
         assert_eq!(
             russian,
-            [(GigaAmV3, Recommended), (WhisperLargeV3Turbo, Vocabulary)]
+            [
+                (TinyAsr(TinyAsrPack::EnRuUk), Recommended),
+                (GigaAmV3, MostAccurate),
+                (WhisperLargeV3Turbo, Vocabulary),
+            ]
         );
+        #[cfg(not(target_os = "macos"))]
+        {
+            let _ = (MostAccurate, TinyAsr(TinyAsrPack::EnRuUk));
+            assert_eq!(
+                russian,
+                [(GigaAmV3, Recommended), (WhisperLargeV3Turbo, Vocabulary)]
+            );
+        }
         let gigaam = definition(GigaAmV3);
         assert_eq!(gigaam.language_choices(), ["ru"]);
         assert_eq!(gigaam.runtime_language_hint("ru"), None);
@@ -1378,18 +1444,46 @@ mod tests {
     #[test]
     fn recommendations_are_language_specific() {
         let english = choices_for_runtime("en");
-        assert_eq!(
-            english[0].model.id,
-            TranscriptionModelId::ParakeetUnifiedEnglish
-        );
-        assert_eq!(english[0].recommendation, Recommendation::Recommended);
-        assert_eq!(english[1].model.id, TranscriptionModelId::CohereTranscribe2);
-        assert_eq!(english[1].recommendation, Recommendation::MostAccurate);
-        let mandarin = choices_for_runtime("zh");
-        assert_eq!(mandarin[0].model.id, TranscriptionModelId::Qwen3Asr06B);
-        assert_eq!(mandarin[0].recommendation, Recommendation::Recommended);
-        assert_eq!(mandarin[1].model.id, TranscriptionModelId::Qwen3Asr17B);
-        assert_eq!(mandarin[1].recommendation, Recommendation::MostAccurate);
+        #[cfg(target_os = "macos")]
+        {
+            assert_eq!(
+                english[0].model.id,
+                TranscriptionModelId::TinyAsr(TinyAsrPack::EnRuUk)
+            );
+            assert_eq!(english[0].recommendation, Recommendation::Recommended);
+            assert_eq!(
+                english[1].model.id,
+                TranscriptionModelId::ParakeetUnifiedEnglish
+            );
+            assert_eq!(english[1].recommendation, Recommendation::Fastest);
+            assert_eq!(english[2].model.id, TranscriptionModelId::CohereTranscribe2);
+            assert_eq!(english[2].recommendation, Recommendation::MostAccurate);
+            let mandarin = choices_for_runtime("zh");
+            assert_eq!(
+                mandarin[0].model.id,
+                TranscriptionModelId::TinyAsr(TinyAsrPack::Zh)
+            );
+            assert_eq!(mandarin[0].recommendation, Recommendation::Recommended);
+            assert_eq!(mandarin[1].model.id, TranscriptionModelId::Qwen3Asr06B);
+            assert_eq!(mandarin[1].recommendation, Recommendation::Fastest);
+            assert_eq!(mandarin[2].model.id, TranscriptionModelId::Qwen3Asr17B);
+            assert_eq!(mandarin[2].recommendation, Recommendation::MostAccurate);
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            assert_eq!(
+                english[0].model.id,
+                TranscriptionModelId::ParakeetUnifiedEnglish
+            );
+            assert_eq!(english[0].recommendation, Recommendation::Recommended);
+            assert_eq!(english[1].model.id, TranscriptionModelId::CohereTranscribe2);
+            assert_eq!(english[1].recommendation, Recommendation::MostAccurate);
+            let mandarin = choices_for_runtime("zh");
+            assert_eq!(mandarin[0].model.id, TranscriptionModelId::Qwen3Asr06B);
+            assert_eq!(mandarin[0].recommendation, Recommendation::Recommended);
+            assert_eq!(mandarin[1].model.id, TranscriptionModelId::Qwen3Asr17B);
+            assert_eq!(mandarin[1].recommendation, Recommendation::MostAccurate);
+        }
     }
 
     #[test]
@@ -1789,56 +1883,162 @@ mod tests {
     fn weak_qwen_and_parakeet_languages_route_to_stronger_shipped_models() {
         use Recommendation::{Fastest, MostAccurate, Recommended, Vocabulary};
         use TranscriptionModelId::{
-            CohereTranscribe2, ParakeetV3, Qwen3Asr06B, WhisperLargeV3Turbo,
+            CohereTranscribe2, ParakeetV3, Qwen3Asr06B, TinyAsr, WhisperLargeV3Turbo,
         };
-        assert_eq!(
-            routing("el"),
-            [
-                (CohereTranscribe2, Recommended),
-                (WhisperLargeV3Turbo, Vocabulary)
-            ]
-        );
-        for language in ["tr", "ms", "fil", "fa", "mk"] {
-            assert_eq!(routing(language), [(WhisperLargeV3Turbo, Recommended)]);
-        }
-        assert_eq!(
-            routing("ar"),
-            [
-                (WhisperLargeV3Turbo, Recommended),
-                (CohereTranscribe2, MostAccurate)
-            ]
-        );
-        for language in ["fi", "da"] {
+        #[cfg(target_os = "macos")]
+        {
             assert_eq!(
-                routing(language),
-                [(WhisperLargeV3Turbo, Recommended), (ParakeetV3, Fastest)]
+                routing("el"),
+                [
+                    (TinyAsr(TinyAsrPack::El), Recommended),
+                    (CohereTranscribe2, MostAccurate),
+                    (WhisperLargeV3Turbo, Vocabulary),
+                ]
             );
+            assert_eq!(
+                routing("tr"),
+                [
+                    (TinyAsr(TinyAsrPack::TrAz), Recommended),
+                    (WhisperLargeV3Turbo, MostAccurate),
+                ]
+            );
+            assert_eq!(
+                routing("ms"),
+                [
+                    (TinyAsr(TinyAsrPack::IdMs), Recommended),
+                    (WhisperLargeV3Turbo, MostAccurate),
+                ]
+            );
+            assert_eq!(routing("fil"), [(WhisperLargeV3Turbo, Recommended)]);
+            assert_eq!(
+                routing("fa"),
+                [
+                    (TinyAsr(TinyAsrPack::Fa), Recommended),
+                    (WhisperLargeV3Turbo, MostAccurate),
+                ]
+            );
+            assert_eq!(
+                routing("mk"),
+                [
+                    (TinyAsr(TinyAsrPack::BgSrHrBsSlMk), Recommended),
+                    (WhisperLargeV3Turbo, MostAccurate),
+                ]
+            );
+            assert_eq!(
+                routing("ar"),
+                [
+                    (TinyAsr(TinyAsrPack::Ar), Recommended),
+                    (WhisperLargeV3Turbo, Fastest),
+                    (CohereTranscribe2, MostAccurate),
+                ]
+            );
+            assert_eq!(
+                routing("fi"),
+                [
+                    (TinyAsr(TinyAsrPack::HuFiEt), Recommended),
+                    (WhisperLargeV3Turbo, MostAccurate),
+                    (ParakeetV3, Fastest),
+                ]
+            );
+            assert_eq!(
+                routing("da"),
+                [
+                    (TinyAsr(TinyAsrPack::NlSvNoDaIsAf), Recommended),
+                    (WhisperLargeV3Turbo, MostAccurate),
+                    (ParakeetV3, Fastest),
+                ]
+            );
+            assert_eq!(
+                routing("ja"),
+                [
+                    (TinyAsr(TinyAsrPack::Ja), Recommended),
+                    (WhisperLargeV3Turbo, MostAccurate),
+                ]
+            );
+            assert_eq!(
+                routing(AUTO_LANGUAGE),
+                [
+                    (TinyAsr(TinyAsrPack::EnRuUk), Recommended),
+                    (WhisperLargeV3Turbo, MostAccurate),
+                    (Qwen3Asr06B, Fastest),
+                ]
+            );
+            assert_eq!(
+                routing("yue"),
+                [
+                    (TinyAsr(TinyAsrPack::Yue), Recommended),
+                    (Qwen3Asr06B, MostAccurate),
+                    (WhisperLargeV3Turbo, Vocabulary),
+                ]
+            );
+            assert_eq!(
+                routing("vi"),
+                [
+                    (TinyAsr(TinyAsrPack::Vi), Recommended),
+                    (Qwen3Asr06B, Fastest),
+                    (CohereTranscribe2, MostAccurate),
+                    (WhisperLargeV3Turbo, Vocabulary),
+                ]
+            );
+            assert_eq!(routing("mt"), [(ParakeetV3, Recommended)]);
+            assert_eq!(routing("hi")[0], (TinyAsr(TinyAsrPack::HiMrUr), Recommended));
+            assert_eq!(routing("th")[0], (TinyAsr(TinyAsrPack::ThLo), Recommended));
+            assert_eq!(routing("id")[0], (TinyAsr(TinyAsrPack::IdMs), Recommended));
+            assert_eq!(routing("zh")[0], (TinyAsr(TinyAsrPack::Zh), Recommended));
+            assert_eq!(routing("de")[0], (TinyAsr(TinyAsrPack::FrDe), Recommended));
         }
-        assert_eq!(routing("ja"), [(WhisperLargeV3Turbo, Recommended)]);
-        assert_eq!(
-            routing(AUTO_LANGUAGE),
-            [(WhisperLargeV3Turbo, Recommended), (Qwen3Asr06B, Fastest)]
-        );
-        assert_eq!(
-            routing("yue"),
-            [
-                (Qwen3Asr06B, Recommended),
-                (WhisperLargeV3Turbo, Vocabulary)
-            ]
-        );
-        assert_eq!(
-            routing("vi"),
-            [
-                (Qwen3Asr06B, Recommended),
-                (CohereTranscribe2, MostAccurate),
-                (WhisperLargeV3Turbo, Vocabulary)
-            ]
-        );
-        assert_eq!(routing("mt"), [(ParakeetV3, Recommended)]);
-        for language in ["hi", "th", "id", "zh"] {
-            assert_eq!(routing(language)[0], (Qwen3Asr06B, Recommended));
+        #[cfg(not(target_os = "macos"))]
+        {
+            let _ = TinyAsr(TinyAsrPack::El);
+            assert_eq!(
+                routing("el"),
+                [
+                    (CohereTranscribe2, Recommended),
+                    (WhisperLargeV3Turbo, Vocabulary)
+                ]
+            );
+            for language in ["tr", "ms", "fil", "fa", "mk"] {
+                assert_eq!(routing(language), [(WhisperLargeV3Turbo, Recommended)]);
+            }
+            assert_eq!(
+                routing("ar"),
+                [
+                    (WhisperLargeV3Turbo, Recommended),
+                    (CohereTranscribe2, MostAccurate)
+                ]
+            );
+            for language in ["fi", "da"] {
+                assert_eq!(
+                    routing(language),
+                    [(WhisperLargeV3Turbo, Recommended), (ParakeetV3, Fastest)]
+                );
+            }
+            assert_eq!(routing("ja"), [(WhisperLargeV3Turbo, Recommended)]);
+            assert_eq!(
+                routing(AUTO_LANGUAGE),
+                [(WhisperLargeV3Turbo, Recommended), (Qwen3Asr06B, Fastest)]
+            );
+            assert_eq!(
+                routing("yue"),
+                [
+                    (Qwen3Asr06B, Recommended),
+                    (WhisperLargeV3Turbo, Vocabulary)
+                ]
+            );
+            assert_eq!(
+                routing("vi"),
+                [
+                    (Qwen3Asr06B, Recommended),
+                    (CohereTranscribe2, MostAccurate),
+                    (WhisperLargeV3Turbo, Vocabulary)
+                ]
+            );
+            assert_eq!(routing("mt"), [(ParakeetV3, Recommended)]);
+            for language in ["hi", "th", "id", "zh"] {
+                assert_eq!(routing(language)[0], (Qwen3Asr06B, Recommended));
+            }
+            assert_eq!(routing("de")[0], (ParakeetV3, Recommended));
         }
-        assert_eq!(routing("de")[0], (ParakeetV3, Recommended));
     }
 
     #[test]
@@ -1853,14 +2053,28 @@ mod tests {
             let selection = recommended_selection(language);
             assert!(validate(&selection).is_ok(), "{language}");
         }
-        assert_eq!(
-            recommended_selection("el").model,
-            TranscriptionModelId::CohereTranscribe2
-        );
-        assert_eq!(
-            recommended_selection("tr").model,
-            TranscriptionModelId::WhisperLargeV3Turbo
-        );
+        #[cfg(target_os = "macos")]
+        {
+            assert_eq!(
+                recommended_selection("el").model,
+                TranscriptionModelId::TinyAsr(TinyAsrPack::El)
+            );
+            assert_eq!(
+                recommended_selection("tr").model,
+                TranscriptionModelId::TinyAsr(TinyAsrPack::TrAz)
+            );
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            assert_eq!(
+                recommended_selection("el").model,
+                TranscriptionModelId::CohereTranscribe2
+            );
+            assert_eq!(
+                recommended_selection("tr").model,
+                TranscriptionModelId::WhisperLargeV3Turbo
+            );
+        }
     }
 
     #[test]
@@ -1871,27 +2085,55 @@ mod tests {
                 .map(|(model, recommendation)| (model.id, recommendation))
                 .collect::<Vec<_>>()
         };
-        let available = MODELS.iter().filter(|model| model.available()).count();
+        let available = MODELS
+            .iter()
+            .chain(TINYASR_MODELS.iter())
+            .filter(|model| model.available())
+            .count();
         for (language, _) in LANGUAGES {
             assert_eq!(ids(language).len(), available, "{language}");
         }
         let greek = ids("el");
-        assert_eq!(
-            greek[..2],
-            [
-                (
-                    TranscriptionModelId::CohereTranscribe2,
-                    Some(Recommendation::Recommended)
-                ),
-                (
-                    TranscriptionModelId::WhisperLargeV3Turbo,
-                    Some(Recommendation::Vocabulary)
-                ),
-            ]
-        );
-        // Then Parakeet v3, which supports Greek, before every model that
-        // would change the language.
-        assert_eq!(greek[2], (TranscriptionModelId::ParakeetV3, None));
+        #[cfg(target_os = "macos")]
+        {
+            assert_eq!(
+                greek[..3],
+                [
+                    (
+                        TranscriptionModelId::TinyAsr(TinyAsrPack::El),
+                        Some(Recommendation::Recommended)
+                    ),
+                    (
+                        TranscriptionModelId::CohereTranscribe2,
+                        Some(Recommendation::MostAccurate)
+                    ),
+                    (
+                        TranscriptionModelId::WhisperLargeV3Turbo,
+                        Some(Recommendation::Vocabulary)
+                    ),
+                ]
+            );
+            // Then Parakeet v3, which supports Greek, before every model that
+            // would change the language.
+            assert_eq!(greek[3], (TranscriptionModelId::ParakeetV3, None));
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            assert_eq!(
+                greek[..2],
+                [
+                    (
+                        TranscriptionModelId::CohereTranscribe2,
+                        Some(Recommendation::Recommended)
+                    ),
+                    (
+                        TranscriptionModelId::WhisperLargeV3Turbo,
+                        Some(Recommendation::Vocabulary)
+                    ),
+                ]
+            );
+            assert_eq!(greek[2], (TranscriptionModelId::ParakeetV3, None));
+        }
         let supports = greek
             .iter()
             .map(|(id, _)| definition(*id).supports_language("el"))
@@ -1998,13 +2240,31 @@ mod tests {
     #[test]
     fn bangla_is_transcribed_by_whisper_with_its_language_hint() {
         let selection = recommended_selection("bn");
-        assert_eq!(selection.model, TranscriptionModelId::WhisperLargeV3Turbo);
-        assert_eq!(selection.language, "bn");
-        let model = validate(&selection).unwrap();
-        assert_eq!(model.runtime_language_hint("bn"), Some("bn"));
-        let choices = choices_for_runtime("bn");
-        assert_eq!(choices.len(), 1);
-        assert_eq!(choices[0].recommendation, Recommendation::Recommended);
+        #[cfg(target_os = "macos")]
+        {
+            assert_eq!(
+                selection.model,
+                TranscriptionModelId::TinyAsr(TinyAsrPack::Bn)
+            );
+            assert_eq!(selection.language, "bn");
+            let model = validate(&selection).unwrap();
+            assert_eq!(model.runtime_language_hint("bn"), Some("bn"));
+            let choices = choices_for_runtime("bn");
+            assert_eq!(choices.len(), 2);
+            assert_eq!(choices[0].recommendation, Recommendation::Recommended);
+            assert_eq!(choices[1].model.id, TranscriptionModelId::WhisperLargeV3Turbo);
+            assert_eq!(choices[1].recommendation, Recommendation::MostAccurate);
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            assert_eq!(selection.model, TranscriptionModelId::WhisperLargeV3Turbo);
+            assert_eq!(selection.language, "bn");
+            let model = validate(&selection).unwrap();
+            assert_eq!(model.runtime_language_hint("bn"), Some("bn"));
+            let choices = choices_for_runtime("bn");
+            assert_eq!(choices.len(), 1);
+            assert_eq!(choices[0].recommendation, Recommendation::Recommended);
+        }
         assert!(
             validate(&TranscriptionSelection {
                 model: TranscriptionModelId::Qwen3Asr06B,
@@ -2017,14 +2277,33 @@ mod tests {
     #[test]
     fn khmer_is_transcribed_by_whisper_with_its_language_hint() {
         let selection = recommended_selection("km");
-        assert_eq!(selection.model, TranscriptionModelId::WhisperLargeV3Turbo);
-        assert_eq!(selection.language, "km");
-        let model = validate(&selection).unwrap();
-        assert_eq!(model.runtime_language_hint("km"), Some("km"));
-        assert!(model.language_choices().contains(&"km"));
-        let choices = choices_for_runtime("km");
-        assert_eq!(choices.len(), 1);
-        assert_eq!(choices[0].recommendation, Recommendation::Recommended);
+        #[cfg(target_os = "macos")]
+        {
+            assert_eq!(
+                selection.model,
+                TranscriptionModelId::TinyAsr(TinyAsrPack::EnKm)
+            );
+            assert_eq!(selection.language, "km");
+            let model = validate(&selection).unwrap();
+            assert_eq!(model.runtime_language_hint("km"), Some("km"));
+            assert!(model.language_choices().contains(&"km"));
+            let choices = choices_for_runtime("km");
+            assert_eq!(choices.len(), 2);
+            assert_eq!(choices[0].recommendation, Recommendation::Recommended);
+            assert_eq!(choices[1].model.id, TranscriptionModelId::WhisperLargeV3Turbo);
+            assert_eq!(choices[1].recommendation, Recommendation::MostAccurate);
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            assert_eq!(selection.model, TranscriptionModelId::WhisperLargeV3Turbo);
+            assert_eq!(selection.language, "km");
+            let model = validate(&selection).unwrap();
+            assert_eq!(model.runtime_language_hint("km"), Some("km"));
+            assert!(model.language_choices().contains(&"km"));
+            let choices = choices_for_runtime("km");
+            assert_eq!(choices.len(), 1);
+            assert_eq!(choices[0].recommendation, Recommendation::Recommended);
+        }
         assert!(
             validate(&TranscriptionSelection {
                 model: TranscriptionModelId::Qwen3Asr06B,
@@ -2037,14 +2316,33 @@ mod tests {
     #[test]
     fn azerbaijani_is_transcribed_by_whisper_with_its_language_hint() {
         let selection = recommended_selection("az");
-        assert_eq!(selection.model, TranscriptionModelId::WhisperLargeV3Turbo);
-        assert_eq!(selection.language, "az");
-        let model = validate(&selection).unwrap();
-        assert_eq!(model.runtime_language_hint("az"), Some("az"));
-        assert!(model.language_choices().contains(&"az"));
-        let choices = choices_for_runtime("az");
-        assert_eq!(choices.len(), 1);
-        assert_eq!(choices[0].recommendation, Recommendation::Recommended);
+        #[cfg(target_os = "macos")]
+        {
+            assert_eq!(
+                selection.model,
+                TranscriptionModelId::TinyAsr(TinyAsrPack::TrAz)
+            );
+            assert_eq!(selection.language, "az");
+            let model = validate(&selection).unwrap();
+            assert_eq!(model.runtime_language_hint("az"), Some("az"));
+            assert!(model.language_choices().contains(&"az"));
+            let choices = choices_for_runtime("az");
+            assert_eq!(choices.len(), 2);
+            assert_eq!(choices[0].recommendation, Recommendation::Recommended);
+            assert_eq!(choices[1].model.id, TranscriptionModelId::WhisperLargeV3Turbo);
+            assert_eq!(choices[1].recommendation, Recommendation::MostAccurate);
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            assert_eq!(selection.model, TranscriptionModelId::WhisperLargeV3Turbo);
+            assert_eq!(selection.language, "az");
+            let model = validate(&selection).unwrap();
+            assert_eq!(model.runtime_language_hint("az"), Some("az"));
+            assert!(model.language_choices().contains(&"az"));
+            let choices = choices_for_runtime("az");
+            assert_eq!(choices.len(), 1);
+            assert_eq!(choices[0].recommendation, Recommendation::Recommended);
+        }
         assert!(
             validate(&TranscriptionSelection {
                 model: TranscriptionModelId::Qwen3Asr06B,
