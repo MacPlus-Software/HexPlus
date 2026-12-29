@@ -8,6 +8,22 @@ weights, renaming and re-laying-out tensors, and stores them at reduced numeric
 precision (Q8_0, Q5_0, or F32 where noted); no model was retrained or fine-tuned
 by Hex. Hex downloads every model on demand and does not ship the weights.
 
+## TinyASR
+
+Telegram's TinyASR quantized INT4 multilingual speech recognition language packs
+and shared support models (`silero_vad.onnx`, `tinylid.bin`, `tinypar.tpar`),
+together with the vendored `crates/tinyasr` runtime (`dkaraush/tinyasr`).
+GNU General Public License v3.0 or later (GPL-3.0-or-later) with the Additional
+Permission under GPLv3 Section 7 for app-store distribution (see `LICENSE` and
+`LICENSE-EXCEPTION.md` in the repository root). Hex Plus downloads each language
+pack on demand from
+https://huggingface.co/TelegramMessenger/TinyASR/tree/fd84d0d9d53869464859e521b7e783ddae89f056
+and does not ship the weights.
+
+License: https://www.gnu.org/licenses/gpl-3.0.en.html
+
+Upstream: https://github.com/dkaraush/tinyasr
+
 ## PP-OCRv6
 
 PP-OCRv6 small text detection and recognition ONNX models and character

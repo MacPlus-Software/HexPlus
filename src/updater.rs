@@ -1222,7 +1222,7 @@ mod tests {
         let write = |value: serde_json::Value| {
             std::fs::write(root.join("install.json"), value.to_string()).unwrap()
         };
-        let receipt = |channel: &str, root_path: &Path| serde_json::json!({"app":"hex","artifact":"desktop","channel":channel,"method":"direct","root":root_path});
+        let receipt = |channel: &str, root_path: &Path| serde_json::json!({"app":APP,"artifact":"desktop","channel":channel,"method":"direct","root":root_path});
         assert_eq!(receipt_channel(&root), None);
         write(receipt("stable", &root));
         assert_eq!(receipt_channel(&root).as_deref(), Some("stable"));
@@ -1345,7 +1345,7 @@ mod tests {
         let sha = sha.to_string().repeat(64);
         serde_json::json!({
             "schema": 1,
-            "app": "hex",
+            "app": APP,
             "artifact": "desktop",
             "channel": channel,
             "sequence": 1,
@@ -1802,7 +1802,7 @@ mod tests {
     fn the_manifest_url_names_app_artifact_and_channel() {
         assert_eq!(
             manifest_url("stable"),
-            "https://anoma.ly/release/hex/desktop/stable.json"
+            "https://macplus-software.com/downloads/HexPlus.json"
         );
     }
 }

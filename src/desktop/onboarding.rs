@@ -1492,19 +1492,54 @@ mod tests {
         assert!(!model_ready(&saved));
         assert!(!model_installed(&saved));
         let fallback = custom_models::fallback();
-        let ModelRuntime::Gguf(artifact) = &models::definition(fallback.model).runtime else {
-            panic!("the fallback is a download");
-        };
-        let path = directory.join(artifact.local_name());
-        fs::File::create(&path)
-            .unwrap()
-            .set_len(artifact.bytes)
-            .unwrap();
-        // Readiness also needs the pinned artifact's receipt, which a
-        // download writes; a file merely present is installed, not ready.
-        assert!(model_installed(&saved));
-        assert!(!model_ready(&saved));
-        models::write_verification_receipt(&path, &models::definition(fallback.model)).unwrap();
+        match &models::definition(fallback.model).runtime {
+            ModelRuntime::Gguf(artifact) => {
+                let path = directory.join(artifact.local_name());
+                fs::File::create(&path)
+                    .unwrap()
+                    .set_len(artifact.bytes)
+                    .unwrap();
+                // Readiness also needs the pinned artifact's receipt, which a
+                // download writes; a file merely present is installed, not ready.
+                assert!(model_installed(&saved));
+                assert!(!model_ready(&saved));
+                models::write_verification_receipt(&path, &models::definition(fallback.model))
+                    .unwrap();
+            }
+            ModelRuntime::TinyAsr(artifact) => {
+                let tiny_dir = directory.join("tinyasr");
+                fs::create_dir_all(&tiny_dir).unwrap();
+                for name in [
+                    artifact.asr.local_name,
+                    artifact.vad.local_name,
+                    artifact.lid.local_name,
+                    artifact.para.local_name,
+                ] {
+                    fs::write(tiny_dir.join(name), b"tinyasr-test-bytes").unwrap();
+                }
+                // Without the verification receipt a TinyASR pack is not ready.
+                assert!(!model_installed(&saved));
+                assert!(!model_ready(&saved));
+                let receipt = serde_json::json!({
+                    "revision": artifact.revision,
+                    "asr_sha256": artifact.asr.gz_sha256,
+                    "vad_sha256": artifact.vad.gz_sha256,
+                    "lid_sha256": artifact.lid.gz_sha256,
+                    "para_sha256": artifact.para.gz_sha256,
+                    "asr_bytes": 18,
+                    "vad_bytes": 18,
+                    "lid_bytes": 18,
+                    "para_bytes": 18,
+                });
+                fs::write(
+                    tiny_dir.join(format!("{}.verified.json", artifact.id)),
+                    receipt.to_string(),
+                )
+                .unwrap();
+                assert!(model_installed(&saved));
+            }
+            ModelRuntime::AppleSpeech => panic!("the fallback is a download"),
+        }
         assert!(model_ready(&saved));
         assert!(status(&saved).transcription_model);
         assert_eq!(custom_models::runnable(&saved), fallback);
@@ -2542,9 +2577,15 @@ mod tests {
                 "com.kitlangton.Hex.debug"
             ]
         );
-        assert_eq!(default_mac_bundle_id(None), "anomaly.hex");
-        assert_eq!(default_mac_bundle_id(Some("0")), "anomaly.hex");
-        assert_eq!(default_mac_bundle_id(Some("1")), "anomaly.hex.test");
+        assert_eq!(default_mac_bundle_id(None), "com.macplus-software.hexplus");
+        assert_eq!(
+            default_mac_bundle_id(Some("0")),
+            "com.macplus-software.hexplus"
+        );
+        assert_eq!(
+            default_mac_bundle_id(Some("1")),
+            "com.macplus-software.hexplus.test"
+        );
 
         assert_eq!(
             own_tcc_services(PermissionKind::Accessibility),

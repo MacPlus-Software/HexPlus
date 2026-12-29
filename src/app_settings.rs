@@ -3211,6 +3211,7 @@ mod tests {
         let mut settings = AppSettings {
             show_dock_icon: false,
             microphone: Some("Test microphone".into()),
+            transcription: TranscriptionSelection::default(),
             ..Default::default()
         };
         settings.remember_transcription(french.clone());
@@ -3299,6 +3300,7 @@ mod tests {
     #[test]
     fn invalid_remembered_languages_are_not_offered_by_model_switching() {
         let mut settings = AppSettings {
+            transcription: TranscriptionSelection::default(),
             transcription_recents: vec![
                 TranscriptionSelection {
                     model: TranscriptionModelId::ParakeetV2,

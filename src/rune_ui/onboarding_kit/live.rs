@@ -1063,6 +1063,12 @@ mod tests {
                 transcription_models::recommended_selection(language),
                 "{language} gets its own recommendation"
             );
+            #[cfg(target_os = "macos")]
+            assert_eq!(
+                alternate.model,
+                TranscriptionModelId::TinyAsr(transcription_models::TinyAsrPack::FrDe)
+            );
+            #[cfg(not(target_os = "macos"))]
             assert_eq!(alternate.model, TranscriptionModelId::ParakeetV3);
             assert_eq!(alternate.language, language);
         }
@@ -1074,6 +1080,12 @@ mod tests {
             "Japanese gets its own recommendation, not French"
         );
         assert_eq!(japanese.language, "ja");
+        #[cfg(target_os = "macos")]
+        assert_eq!(
+            japanese.model,
+            TranscriptionModelId::TinyAsr(transcription_models::TinyAsrPack::Ja)
+        );
+        #[cfg(not(target_os = "macos"))]
         assert_eq!(japanese.model, TranscriptionModelId::WhisperLargeV3Turbo);
 
         assert_eq!(

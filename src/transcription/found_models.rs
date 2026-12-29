@@ -867,7 +867,7 @@ mod tests {
             .filter(|model| !model.id.is_custom())
             .filter_map(|model| match &model.runtime {
                 ModelRuntime::Gguf(artifact) => Some((model, artifact)),
-                ModelRuntime::AppleSpeech => None,
+                ModelRuntime::TinyAsr(_) | ModelRuntime::AppleSpeech => None,
             })
             .min_by_key(|(_, artifact)| artifact.bytes)
             .unwrap();
@@ -986,7 +986,7 @@ mod tests {
             .filter(|model| !model.id.is_custom())
             .filter_map(|model| match &model.runtime {
                 ModelRuntime::Gguf(artifact) => Some((model, artifact)),
-                ModelRuntime::AppleSpeech => None,
+                ModelRuntime::TinyAsr(_) | ModelRuntime::AppleSpeech => None,
             })
             .min_by_key(|(_, artifact)| artifact.bytes)
             .unwrap();

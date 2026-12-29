@@ -505,16 +505,24 @@ mod tests {
             .find(|entry| entry.def.id == TranscriptionModelId::ParakeetUnifiedEnglish)
             .unwrap()
             .state = State::InUse;
+        #[cfg(target_os = "macos")]
+        let expected_mandarin = [
+            TranscriptionModelId::TinyAsr(crate::transcription::models::TinyAsrPack::Zh),
+            TranscriptionModelId::Qwen3Asr06B,
+            TranscriptionModelId::Qwen3Asr17B,
+        ];
+        #[cfg(not(target_os = "macos"))]
+        let expected_mandarin = [
+            TranscriptionModelId::Qwen3Asr06B,
+            TranscriptionModelId::Qwen3Asr17B,
+            TranscriptionModelId::WhisperLargeV3Turbo,
+        ];
         assert_eq!(
             ids(&columns(
                 &mandarin,
                 Some(TranscriptionModelId::ParakeetUnifiedEnglish)
             )),
-            [
-                TranscriptionModelId::Qwen3Asr06B,
-                TranscriptionModelId::Qwen3Asr17B,
-                TranscriptionModelId::WhisperLargeV3Turbo,
-            ]
+            expected_mandarin
         );
     }
 
