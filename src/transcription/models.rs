@@ -1495,19 +1495,48 @@ mod tests {
         let mut stored = std::collections::HashMap::new();
         let artifacts = MODELS
             .iter()
+            .chain(TINYASR_MODELS.iter())
             .filter_map(|model| match &model.runtime {
-                ModelRuntime::Gguf(artifact) => Some(artifact.as_ref()),
+                ModelRuntime::Gguf(artifact) => Some((
+                    artifact.local_name().to_string(),
+                    artifact.filename.as_ref(),
+                )),
+                ModelRuntime::TinyAsr(artifact) => Some((
+                    format!("tinyasr/{}", artifact.asr.local_name),
+                    artifact.asr.remote_path,
+                )),
                 ModelRuntime::AppleSpeech => None,
             })
-            .chain([&SPEECH_DETECTOR_ARTIFACT]);
-        for artifact in artifacts {
-            if let Some(other) = stored.insert(artifact.local_name(), artifact.filename.as_ref()) {
-                panic!(
-                    "{} and {} would both install as {}",
-                    artifact.filename,
-                    other,
-                    artifact.local_name()
-                );
+            .chain([(
+                SPEECH_DETECTOR_ARTIFACT.local_name().to_string(),
+                SPEECH_DETECTOR_ARTIFACT.filename.as_ref(),
+            )])
+            .chain([
+                (
+                    format!(
+                        "tinyasr/{}",
+                        crate::transcription::tinyasr_catalog::TINYASR_VAD_FILE.local_name
+                    ),
+                    crate::transcription::tinyasr_catalog::TINYASR_VAD_FILE.remote_path,
+                ),
+                (
+                    format!(
+                        "tinyasr/{}",
+                        crate::transcription::tinyasr_catalog::TINYASR_LID_FILE.local_name
+                    ),
+                    crate::transcription::tinyasr_catalog::TINYASR_LID_FILE.remote_path,
+                ),
+                (
+                    format!(
+                        "tinyasr/{}",
+                        crate::transcription::tinyasr_catalog::TINYASR_PARA_FILE.local_name
+                    ),
+                    crate::transcription::tinyasr_catalog::TINYASR_PARA_FILE.remote_path,
+                ),
+            ]);
+        for (local_path, remote_name) in artifacts {
+            if let Some(other) = stored.insert(local_path.clone(), remote_name) {
+                panic!("{remote_name} and {other} would both install as {local_path}");
             }
         }
         let kb = definition(TranscriptionModelId::KbWhisperMedium);
@@ -1534,21 +1563,30 @@ mod tests {
         .expect("THIRD_PARTY_NOTICES.md is in the repository root");
         let artifacts = MODELS
             .iter()
+            .chain(TINYASR_MODELS.iter())
             .filter_map(|model| match &model.runtime {
-                ModelRuntime::Gguf(artifact) => Some(artifact.as_ref()),
+                ModelRuntime::Gguf(artifact) => Some((
+                    artifact.filename.as_ref(),
+                    artifact.repository,
+                    artifact.revision,
+                )),
+                ModelRuntime::TinyAsr(artifact) => Some((
+                    artifact.asr.remote_path,
+                    artifact.repository,
+                    artifact.revision,
+                )),
                 ModelRuntime::AppleSpeech => None,
             })
-            .chain([&SPEECH_DETECTOR_ARTIFACT]);
-        for artifact in artifacts {
-            let url = format!(
-                "https://huggingface.co/{}/tree/{}",
-                artifact.repository, artifact.revision
-            );
+            .chain([(
+                SPEECH_DETECTOR_ARTIFACT.filename.as_ref(),
+                SPEECH_DETECTOR_ARTIFACT.repository,
+                SPEECH_DETECTOR_ARTIFACT.revision,
+            )]);
+        for (name, repository, revision) in artifacts {
+            let url = format!("https://huggingface.co/{repository}/tree/{revision}");
             assert!(
                 notices.contains(&url),
-                "{} ({}) is missing from THIRD_PARTY_NOTICES.md",
-                artifact.filename,
-                artifact.repository
+                "{name} ({repository}) is missing from THIRD_PARTY_NOTICES.md",
             );
         }
     }
@@ -1561,10 +1599,15 @@ mod tests {
         // clips.
         let streaming = MODELS
             .iter()
+            .chain(TINYASR_MODELS.iter())
             .filter(|model| model.streams)
             .map(|model| match &model.runtime {
                 ModelRuntime::Gguf(artifact) => artifact.variant.to_string(),
                 ModelRuntime::AppleSpeech => panic!("a streaming model has a GGUF artifact"),
+                ModelRuntime::TinyAsr(artifact) => panic!(
+                    "TinyASR pack {} is an offline model, not a streaming GGUF artifact",
+                    artifact.id
+                ),
             })
             .collect::<Vec<_>>();
         assert_eq!(
